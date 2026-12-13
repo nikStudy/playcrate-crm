@@ -118,10 +118,13 @@ class CrmMcpTests(unittest.TestCase):
 
     async def _call(self, session, name, arguments):
         result = await session.call_tool(name, arguments)
-        if result.isError:
+        if result.is_error:
             self.fail(f"MCP tool {name} failed: {result.content}")
-        if getattr(result, "structuredContent", None) is not None:
-            return result.structuredContent
+        structured_content = getattr(result, "structuredContent", None)
+        if structured_content is None:
+            structured_content = getattr(result, "structured_content", None)
+        if structured_content is not None:
+            return structured_content
         text = result.content[0].text
         try:
             return json.loads(text)

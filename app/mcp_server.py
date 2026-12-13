@@ -1,7 +1,13 @@
+import sys
+from pathlib import Path
 from typing import Literal
 
 from fastapi import HTTPException
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
+
+REPOSITORY_ROOT = str(Path(__file__).resolve().parents[1])
+if REPOSITORY_ROOT not in sys.path:
+    sys.path.insert(0, REPOSITORY_ROOT)
 
 from app.main import (
     ClientCreate,

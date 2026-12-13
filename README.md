@@ -25,6 +25,12 @@ The stdio MCP server exposes tools to read and manage clients, deals, orders, an
 
 The MCP tools include `list_clients`/`get_client`/`create_client`/`update_client`/`delete_client`, corresponding deal, order, and product tools, plus `get_dashboard` and `get_pipeline`. Deal updates can move records through the pipeline; order updates can change fulfillment status. Client deletion is rejected when deals or orders still reference that client.
 
+## Deploy to Prefect Horizon
+
+The root `fastmcp.json` declares the Horizon entrypoint (`app/mcp_server.py:mcp`), Python version, and dependency file. Push the repository to GitHub, connect it from [Prefect Horizon](https://horizon.prefect.io), select this repository, and use `app/mcp_server.py:mcp` as the server entrypoint. Horizon will build and host the server at its remote MCP URL.
+
+The CRM currently stores records in `toy_crm.db`. Horizon deployments may use an ephemeral filesystem, so this SQLite database is suitable for a demo but should not be treated as durable cloud storage. Before relying on cloud edits, configure a persistent database or storage volume and point `TOY_CRM_DATABASE` at its mounted database file.
+
 ## API
 
 - `GET /api/dashboard` — booked sales, client heat, pipeline totals, hot leads, recent orders, and low-stock alert.
