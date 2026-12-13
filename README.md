@@ -14,6 +14,17 @@ uvicorn app.main:app --reload
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the CRM, or [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for interactive API documentation. The app creates `toy_crm.db` and loads sample shops, toys, deals, and orders when starting with an empty database. Set `TOY_CRM_DATABASE` to use a different SQLite file.
 
+## Use the CRM through MCP
+
+The stdio MCP server exposes tools to read and manage clients, deals, orders, and catalog toys, as well as read the dashboard and pipeline. It talks to the same SQLite database as the web app; the web server does not need to be running.
+
+1. Create the project's `.venv` and install dependencies as shown in the Run section above.
+2. Open this repository as a workspace in VS Code. The included `.vscode/mcp.json` starts the MCP server with `python -m app.mcp_server`.
+3. If you use Windows, change `command` to `${workspaceFolder}\\.venv\\Scripts\\python.exe`.
+4. Enable the `playcrate-crm` server in the editor's MCP controls. Its tools can then read and change the CRM directly.
+
+The MCP tools include `list_clients`/`get_client`/`create_client`/`update_client`/`delete_client`, corresponding deal, order, and product tools, plus `get_dashboard` and `get_pipeline`. Deal updates can move records through the pipeline; order updates can change fulfillment status. Client deletion is rejected when deals or orders still reference that client.
+
 ## API
 
 - `GET /api/dashboard` — booked sales, client heat, pipeline totals, hot leads, recent orders, and low-stock alert.

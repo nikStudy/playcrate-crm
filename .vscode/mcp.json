@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "playcrate-crm": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "app.mcp_server"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "TOY_CRM_DATABASE": "${workspaceFolder}/toy_crm.db"
+      }
+    }
+  }
+}
