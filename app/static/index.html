@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f0e5">
+  <link rel="icon" href="data:,">
+  <title>Playcrate — Wholesale toy desk</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #32271f;
+      --muted: #898176;
+      --paper: #f6f0e5;
+      --card: #fffdf9;
+      --line: #e9e1d5;
+      --rail: #2b1f18;
+      --rail-muted: #c4b8aa;
+      --accent: #c96543;
+      --accent-dark: #a74d31;
+      --green: #567461;
+      --shadow: 0 2px 8px #3925140c, 0 1px 2px #3925140a;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--paper); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { display: grid; grid-template-columns: 146px minmax(0, 1fr); min-height: 100vh; }
+    .rail { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 18px 12px 16px; color: #fff9f0; background: var(--rail); }
+    .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 0 8px 1px; border: 1px solid #78685b; font-family: Georgia, serif; font-size: 11px; }
+    .brand { margin: 0; font: 20px/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.4px; }
+    .brand-note { margin: 9px 0 17px; color: var(--rail-muted); font: 9px/1.55 Georgia, serif; }
+    .nav { display: grid; gap: 3px; }
+    .nav button { width: 100%; padding: 9px 8px; border: 0; border-radius: 6px; color: #eee5db; background: transparent; text-align: left; font-size: 11px; }
+    .nav button:hover, .nav button.active { color: #fff; background: #ffffff19; }
+    .rail-foot { margin-top: auto; color: var(--rail-muted); font: 9px/1.5 Georgia, serif; }
+    .rail-foot a { display: inline-block; margin-top: 9px; color: #fff0dc; }
+    main { min-width: 0; padding: 25px clamp(18px, 2.4vw, 36px) 40px; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+    .eyebrow { margin: 0 0 3px; color: #8d8377; font-size: 9px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 0; font: 31px/1.12 Georgia, "Times New Roman", serif; letter-spacing: -.5px; }
+    .head-actions { display: flex; align-items: center; gap: 10px; }
+    .subtle { color: var(--muted); font-size: 11px; }
+    .button { border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; color: var(--ink); background: var(--card); font-size: 11px; }
+    .button:hover { border-color: #c9b9a6; background: #fff; }
+    .button.primary { border-color: var(--accent); color: white; background: var(--accent); }
+    .button.primary:hover { border-color: var(--accent-dark); background: var(--accent-dark); }
+    .button.dark { border-color: var(--ink); color: white; background: var(--ink); }
+    .button.small { padding: 5px 9px; font-size: 10px; }
+    .button.danger { color: #9c4d42; }
+    .filter-row { display: flex; align-items: center; gap: 7px; margin: 0 0 14px; }
+    .pill { border: 1px solid transparent; border-radius: 999px; padding: 5px 10px; color: #786f64; background: #fffdf9; font-size: 10px; }
+    .pill:hover { border-color: var(--line); }
+    .pill.active { color: white; background: var(--ink); }
+    .pill.active:not([data-heat="all"]) { border-color: transparent; }
+    .pill[data-heat="hot"].active { color: #854b3d; background: #f9e3dd; }
+    .pill[data-heat="warm"].active { color: #866a34; background: #f6edce; }
+    .pill[data-heat="cold"].active { color: #506b7a; background: #e3edf0; }
+    .search { width: min(230px, 30vw); margin-left: auto; border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; outline: none; background: #fffdf9; font-size: 11px; }
+    .search:focus, input:focus, select:focus, textarea:focus { border-color: #b7a48f; outline: 2px solid #b7a48f30; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .stat-card { min-height: 82px; padding: 13px 15px; border: 1px solid #f0e9df; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); }
+    .stat-label { color: var(--muted); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .stat-value { margin-top: 6px; font: 23px/1 Georgia, serif; }
+    .stat-caption { margin-top: 5px; color: var(--muted); font-size: 9px; }
+    .stock-alert { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 12px 0 15px; padding: 13px 16px; border: 1px solid #efe4c6; border-radius: 10px; background: #fff5d8; font-size: 11px; }
+    .stock-alert strong { display: block; margin-bottom: 3px; }
+    .two-col { display: grid; grid-template-columns: 1.15fr .85fr; gap: 13px; }
+    .panel { min-width: 0; padding: 14px; border: 1px solid #eee7dc; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 11px; }
+    .panel-head h2 { margin: 0; font: 18px/1.2 Georgia, serif; }
+    .lead-list, .order-list { display: grid; gap: 7px; }
+    .lead-row, .order-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border: 1px solid #f0ebe4; border-radius: 8px; background: #fffefa; }
+    .row-title { font-size: 11px; font-weight: 650; }
+    .row-sub { margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .row-end { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .money { font-size: 11px; font-weight: 650; }
+    .heat { display: inline-block; min-width: 38px; border-radius: 99px; padding: 3px 6px; text-align: center; font-size: 8px; font-weight: 700; text-transform: uppercase; }
+    .heat.hot { color: #a35344; background: #fae7e2; }
+    .heat.warm { color: #8a713d; background: #f8f0d7; }
+    .heat.cold { color: #587382; background: #e8f0f3; }
+    .table-wrap { overflow: auto; border: 1px solid #eee8df; border-radius: 10px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 11px; color: #8b8379; font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 9px 11px; border-top: 1px solid #eee9e1; font-size: 10px; vertical-align: middle; }
+    td .row-sub { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .type-tag, .stage-tag, .status-tag { display: inline-block; border-radius: 999px; padding: 4px 7px; color: #776d62; background: #f3efe8; font-size: 8px; text-transform: uppercase; white-space: nowrap; }
+    .status-tag.pending { color: #82683d; background: #f8f0d7; }
+    .status-tag.packed, .status-tag.shipped { color: #526e7b; background: #e6eff2; }
+    .status-tag.delivered, .stage-tag.won { color: #54705d; background: #e8f0e9; }
+    .status-tag.cancelled, .stage-tag.lost { color: #926054; background: #f5e8e3; }
+    .table-actions { display: flex; gap: 5px; }
+    .link-button { border: 0; padding: 4px 6px; color: #756d62; background: transparent; font-size: 9px; }
+    .link-button:hover { color: var(--accent-dark); }
+    .board { display: grid; grid-template-columns: repeat(6, minmax(160px, 1fr)); gap: 9px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+    .stage-column { min-height: 380px; padding: 9px; border: 1px solid #ece4d9; border-radius: 10px; background: #fbf7f0; }
+    .stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 0 0 9px; }
+    .stage-head h2 { margin: 0; font: 15px Georgia, serif; }
+    .stage-head span { color: var(--muted); font-size: 8px; white-space: nowrap; }
+    .deal-stack { display: grid; gap: 8px; }
+    .deal-card { padding: 9px; border: 1px solid #eee8df; border-radius: 9px; background: var(--card); box-shadow: var(--shadow); }
+    .deal-card-top { display: flex; justify-content: space-between; gap: 7px; align-items: center; margin-bottom: 5px; }
+    .deal-value { color: #766b5f; font-size: 9px; }
+    .deal-title { margin: 0 0 5px; font: 12px/1.25 Georgia, serif; }
+    .deal-client { color: var(--muted); font-size: 9px; }
+    .deal-close { color: var(--muted); font-size: 8px; }
+    .deal-actions { display: flex; gap: 4px; margin-top: 8px; }
+    .deal-actions .button { padding: 4px 7px; font-size: 8px; }
+    .heat-select { margin-top: 6px; border: 1px solid #eae3da; border-radius: 6px; padding: 4px 6px; background: #fffefa; font-size: 9px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .empty { padding: 25px 10px; color: var(--muted); text-align: center; font: 14px Georgia, serif; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; max-width: min(380px, calc(100vw - 40px)); padding: 11px 15px; border-radius: 8px; color: #fff; background: #35281f; box-shadow: 0 6px 22px #0002; font-size: 11px; }
+    .toast.error { background: #a34e3c; }
+    dialog { width: min(500px, calc(100vw - 30px)); max-height: 90vh; padding: 0; border: 1px solid #e6ddd1; border-radius: 13px; background: var(--card); box-shadow: 0 18px 70px #20160f38; }
+    dialog::backdrop { background: #251b15a8; backdrop-filter: blur(2px); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 19px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font: 21px Georgia, serif; }
+    .modal-close { border: 0; color: var(--muted); background: transparent; font-size: 20px; }
+    .modal-form { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 12px; max-height: 65vh; overflow-y: auto; padding: 17px 19px; }
+    .field { display: grid; gap: 5px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #71685e; font-size: 9px; font-weight: 700; letter-spacing: .04em; }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid #e4dcd1; border-radius: 7px; padding: 9px; color: var(--ink); background: #fffefa; font-size: 11px; }
+    .field textarea { min-height: 65px; resize: vertical; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 13px 19px; border-top: 1px solid var(--line); }
+    .mobile-brand { display: none; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 125px minmax(0, 1fr); }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .board { grid-template-columns: repeat(6, 185px); }
+    }
+    @media (max-width: 600px) {
+      .shell { display: block; padding-bottom: 56px; }
+      .rail { position: fixed; z-index: 10; inset: auto 0 0; width: 100%; height: auto; padding: 0; border-top: 1px solid #ffffff1a; }
+      .brand-mark, .brand, .brand-note, .rail-foot { display: none; }
+      .nav { grid-template-columns: repeat(6, 1fr); gap: 0; }
+      .nav button { min-height: 54px; padding: 6px 2px; border-radius: 0; text-align: center; font-size: 9px; }
+      main { padding: 20px 14px 28px; }
+      h1 { font-size: 27px; }
+      .page-head { margin-bottom: 15px; }
+      .stat-grid { gap: 8px; }
+      .stat-card { padding: 11px; }
+      .stat-value { font-size: 20px; }
+      .catalog-grid { grid-template-columns: 1fr; }
+      .search { width: 45vw; }
+      .table-wrap { margin-right: -2px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand-mark">PC</div>
+      <p class="brand">Playcrate</p>
+      <p class="brand-note">Wholesale desk for the toy line.<br>Holiday 2026.</p>
+      <nav class="nav" aria-label="Main navigation">
+        <button data-view="desk">Desk</button>
+        <button data-view="clients">Clients</button>
+        <button data-view="pipeline">Pipeline</button>
+        <button data-view="deals">Deals</button>
+        <button data-view="sales">Sales</button>
+        <button data-view="catalog">Catalog</button>
+      </nav>
+      <div class="rail-foot">Hot buys this season. Warm stays in conversation. Cold has gone quiet.<br><a href="/docs" target="_blank">API docs</a></div>
+    </aside>
+    <main>
+      <div id="page-content" aria-live="polite"></div>
+    </main>
+  </div>
+  <dialog id="modal">
+    <div class="modal-head"><h2 id="modal-title"></h2><button class="modal-close" type="button" aria-label="Close dialog">×</button></div>
+    <form id="modal-form" class="modal-form"></form>
+    <div class="modal-foot">
+      <button class="button" type="button" data-modal-cancel>Cancel</button>
+      <button class="button primary" type="submit" form="modal-form">Save</button>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" hidden></div>
+  <script>
+    const stages = [
+      ["lead", "Inquiry"], ["qualified", "Qualified"], ["proposal", "Quote sent"],
+      ["negotiation", "Negotiation"], ["won", "Won"], ["lost", "Lost"]
+    ];
+    const stageNames = Object.fromEntries(stages);
+    const state = { view: "desk", heat: "all", search: "", dashboard: null };
+    const content = document.querySelector("#page-content");
+    const modal = document.querySelector("#modal");
+    const modalForm = document.querySelector("#modal-form");
+    let toastTimer;
+
+    const money = value => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Number(value || 0));
+    const money2 = value => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value || 0));
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    const dateShort = value => value ? new Date(`${value}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—";
+    const api = async (path, options = {}) => {
+      const response = await fetch(`/api${path}`, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.detail || `Request failed (${response.status})`);
+      }
+      return response.status === 204 ? null : response.json();
+    };
+    function toast(message, error = false) {
+      const box = document.querySelector("#toast");
+      box.textContent = message;
+      box.hidden = false;
+      box.classList.toggle("error", error);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.hidden = true; }, 3200);
+    }
+    function heading(kicker, title, action = "") {
+      return `<header class="page-head"><div><p class="eyebrow">${kicker}</p><h1>${title}</h1></div><div class="head-actions">${action}</div></header>`;
+    }
+    function button(label, action, primary = false) {
+      return `<button class="button${primary ? " primary" : ""}" data-action="${action}">${label}</button>`;
+    }
+    function heatBadge(value) {
+      return `<span class="heat ${esc(value)}">${esc(value)}</span>`;
+    }
+    function filters(active) {
+      return `<div class="filter-row">${["all", "hot", "warm", "cold"].map(item => `<button class="pill${active === item ? " active" : ""}" data-heat="${item}">${item === "all" ? "All heat" : item}</button>`).join("")}</div>`;
+    }
+    function showError(error) {
+      content.innerHTML = `${heading("Playcrate", "A little hiccup")}<section class="panel"><p>${esc(error.message || "Could not load this view.")}</p><button class="button" data-action="refresh">Try again</button></section>`;
+    }
+    async function render() {
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.view === state.view));
+      try {
+        if (state.view === "desk") await renderDesk();
+        if (state.view === "clients") await renderClients();
+        if (state.view === "pipeline") await renderPipeline();
+        if (state.view === "deals") await renderDeals();
+        if (state.view === "sales") await renderSales();
+        if (state.view === "catalog") await renderCatalog();
+      } catch (error) { showError(error); }
+    }
+    function stat(label, value, caption) {
+      return `<article class="stat-card"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-caption">${caption}</div></article>`;
+    }
+    async function renderDesk() {
+      const data = await api("/dashboard");
+      state.dashboard = data;
+      content.innerHTML = `${heading("Desk", "Morning book")}
+        <section class="stat-grid">
+          ${stat("Open pipeline", money(data.pipeline_value), `${data.open_deal_count} open deals`)}
+          ${stat("Hot leads", data.hot_lead_count, `${money(data.hot_lead_value)} still talking`)}
+          ${stat("Booked sales", money(data.sales_revenue), `${data.moving_order_count} orders still moving`)}
+          ${stat("Client heat", `${data.hot_client_count} hot`, `${data.warm_client_count} warm · ${data.cold_client_count} cold`)}
+        </section>
+        ${data.low_stock_product ? `<div class="stock-alert"><div><strong>${esc(data.low_stock_product.name)}</strong><span class="subtle">${esc(data.low_stock_product.sku)} · ${data.low_stock_product.stock} on hand</span></div><span class="subtle">Reorder before the floor runs dry</span></div>` : ""}
+        <div class="two-col">
+          <section class="panel"><div class="panel-head"><h2>Hot leads</h2><button class="link-button" data-view="pipeline">View pipeline →</button></div>
+            <div class="lead-list">${data.hot_leads.map(deal => `<div class="lead-row"><div><div class="row-title">${esc(deal.name)}</div><div class="row-sub">${esc(deal.client_name)} · close ${dateShort(deal.expected_close_date)}</div></div><div class="row-end">${heatBadge("hot")}<span class="money">${money(deal.value)}</span></div></div>`).join("") || `<div class="empty">No hot leads yet.</div>`}</div>
+          </section>
+          <section class="panel"><div class="panel-head"><h2>Recent orders</h2><button class="link-button" data-view="sales">View book →</button></div>
+            <div class="order-list">${data.recent_orders.map(order => `<div class="order-row"><div><div class="row-title">${esc(order.order_number)} <span class="subtle">· ${esc(order.client_name)}</span></div><div class="row-sub">${esc(order.order_status)}</div></div><span class="money">${money2(order.amount)}</span></div>`).join("") || `<div class="empty">No orders booked yet.</div>`}</div>
+          </section>
+        </div>`;
+    }
+    async function renderClients() {
+      const clients = await api(`/clients${state.search ? `?search=${encodeURIComponent(state.search)}` : ""}`);
+      const filtered = clients.filter(client => state.heat === "all" || client.heat === state.heat);
+      content.innerHTML = `${heading("Clients", "Shops and buyers", button("Add client", "new-client", true))}
+        ${filters(state.heat)}
+        <div class="filter-row"><span class="subtle">${filtered.length} shops and buyers</span><input class="search" id="search" placeholder="Search shop, buyer, city" value="${esc(state.search)}"></div>
+        <div class="table-wrap"><table><thead><tr><th>Shop</th><th>Buyer</th><th>Type</th><th>Heat</th><th></th></tr></thead><tbody>
+          ${filtered.map(client => `<tr><td><strong>${esc(client.company || client.name)}</strong><div class="row-sub">${esc(client.city || "")}</div></td><td>${esc(client.name)}<div class="row-sub">${esc(client.email)}</div></td><td><span class="type-tag">${esc(client.client_type.replaceAll("_", " "))}</span></td><td>${heatBadge(client.heat)}</td><td><div class="table-actions"><button class="link-button" data-action="edit-client" data-id="${client.id}">Edit</button><button class="link-button" data-action="delete-client" data-id="${client.id}">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="5"><div class="empty">No shops match this view.</div></td></tr>`}
+        </tbody></table></div>`;
+      const search = document.querySelector("#search");
+      search.addEventListener("input", () => {
+        clearTimeout(search.timer);
+        search.timer = setTimeout(() => { state.search = search.value; render(); }, 180);
+      });
+    }
+    function dealCard(deal) {
+      const stageIndex = stages.findIndex(([id]) => id === deal.stage);
+      const next = stages[stageIndex + 1];
+      return `<article class="deal-card">
+        <div class="deal-card-top">${heatBadge(deal.lead_temperature)}<span class="deal-value">${money(deal.value)}</span></div>
+        <h3 class="deal-title">${esc(deal.name)}</h3>
+        <div class="deal-client">${esc(deal.client_name)} · ${dateShort(deal.expected_close_date)}</div>
+        <div class="deal-actions">${next && next[0] !== "lost" ? `<button class="button dark" data-action="advance-deal" data-id="${deal.id}" data-stage="${next[0]}">Advance</button>` : ""}<button class="button" data-action="lose-deal" data-id="${deal.id}">Lost</button><button class="button" data-action="edit-deal" data-id="${deal.id}">Edit</button></div>
+        <select class="heat-select" aria-label="Lead temperature" data-action="heat-deal" data-id="${deal.id}">${["hot", "warm", "cold"].map(heat => `<option value="${heat}" ${deal.lead_temperature === heat ? "selected" : ""}>${heat[0].toUpperCase() + heat.slice(1)}</option>`).join("")}</select>
+      </article>`;
+    }
+    async function renderPipeline() {
+      const data = await api(`/pipeline${state.heat === "all" ? "" : `?temperature=${state.heat}`}`);
+      content.innerHTML = `${heading("Pipeline", "Open quotes", `<span class="money">${money(data.open_pipeline_value)} open</span>`)}
+        ${filters(state.heat)}
+        <div class="board">${stages.map(([stage, label]) => {
+          const deals = data.deals.filter(deal => deal.stage === stage);
+          const total = deals.reduce((sum, deal) => sum + Number(deal.value), 0);
+          return `<section class="stage-column"><div class="stage-head"><h2>${label}</h2><span>${deals.length} · ${money(total)}</span></div><div class="deal-stack">${deals.map(dealCard).join("") || `<div class="subtle">No deals here</div>`}</div></section>`;
+        }).join("")}</div>`;
+    }
+    async function renderDeals() {
+      const [deals, clients] = await Promise.all([api("/deals"), api("/clients")]);
+      content.innerHTML = `${heading("Deals", "Every conversation", button("Open deal", "new-deal", true))}
+        <div class="table-wrap"><table><thead><tr><th>Deal</th><th>Stage</th><th>Heat</th><th>Value</th><th>Close</th><th></th></tr></thead><tbody>
+          ${deals.map(deal => `<tr><td><strong>${esc(deal.name)}</strong><div class="row-sub">${esc(deal.client_name)}</div></td><td><span class="stage-tag ${deal.stage}">${esc(stageNames[deal.stage] || deal.stage)}</span></td><td>${heatBadge(deal.lead_temperature)}</td><td>${money2(deal.value)}</td><td>${dateShort(deal.expected_close_date)}</td><td><div class="table-actions"><button class="link-button" data-action="edit-deal" data-id="${deal.id}">Edit</button><button class="link-button" data-action="delete-deal" data-id="${deal.id}">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="6"><div class="empty">No deals on the book yet.</div></td></tr>`}
+        </tbody></table></div>`;
+      state.clients = clients;
+    }
+    async function renderSales() {
+      const orders = await api("/sales");
+      content.innerHTML = `${heading("Sales", "Orders on the book", button("Book order", "new-sale", true))}
+        <div class="table-wrap"><table><thead><tr><th>Order</th><th>Shop</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+          ${orders.map(order => `<tr><td><strong>${esc(order.order_number)}</strong><div class="row-sub">${dateShort(order.sold_on)}</div></td><td>${esc(order.client_name)}</td><td>${money2(order.amount)}<div class="row-sub">${esc(order.product)} · ${esc(order.quantity)} units</div></td><td><select class="heat-select status-tag ${order.order_status}" data-action="order-status" data-id="${order.id}" aria-label="Order status">${["pending", "packed", "shipped", "delivered", "cancelled"].map(status => `<option value="${status}" ${status === order.order_status ? "selected" : ""}>${status[0].toUpperCase() + status.slice(1)}</option>`).join("")}</select></td><td><button class="link-button" data-action="delete-sale" data-id="${order.id}">Delete</button></td></tr>`).join("") || `<tr><td colspan="5"><div class="empty">No orders have been booked.</div></td></tr>`}
+        </tbody></table></div>`;
+    }
+    async function renderCatalog() {
+      const products = await api("/products");
+      content.innerHTML = `${heading("Catalog", "The toy line", button("Add toy", "new-product", true))}
+        <div class="table-wrap"><table><thead><tr><th>SKU</th><th>Toy</th><th>Category</th><th>Age</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>
+          ${products.map(product => `<tr><td>${esc(product.sku)}</td><td><strong>${esc(product.name)}</strong><div class="row-sub">${esc(product.description)}</div></td><td>${esc(product.category)}</td><td>${esc(product.age_range)}</td><td>${money2(product.price)}</td><td>${product.stock}</td><td><button class="link-button" data-action="edit-product" data-id="${product.id}">Edit</button></td></tr>`).join("") || `<tr><td colspan="7"><div class="empty">Your toy line is waiting to be added.</div></td></tr>`}
+        </tbody></table></div>`;
+    }
+    function field(name, label, value = "", type = "text", options = null, full = false, required = false) {
+      const cls = full ? "field full" : "field";
+      const req = required ? "required" : "";
+      let control;
+      if (options) {
+        control = `<select name="${name}" ${req}>${options.map(([key, text]) => `<option value="${esc(key)}" ${String(value) === String(key) ? "selected" : ""}>${esc(text)}</option>`).join("")}</select>`;
+      } else {
+        control = `<input name="${name}" type="${type}" value="${esc(value)}" ${req} ${type === "number" ? 'step="any"' : ""}>`;
+      }
+      return `<div class="${cls}"><label>${label}</label>${control}</div>`;
+    }
+    function openForm(title, fields, submit) {
+      document.querySelector("#modal-title").textContent = title;
+      modalForm.innerHTML = fields.join("");
+      modal.showModal();
+      modalForm.onsubmit = async event => {
+        event.preventDefault();
+        const payload = Object.fromEntries(new FormData(modalForm).entries());
+        modalForm.querySelectorAll('input[type="number"]').forEach(input => {
+          if (input.value !== "") payload[input.name] = Number(input.value);
+        });
+        try {
+          await submit(payload);
+          modal.close();
+          toast("Saved to the Playcrate book.");
+          await render();
+        } catch (error) { toast(error.message, true); }
+      };
+    }
+    async function clientForm(client = null) {
+      const c = client || {};
+      openForm(client ? "Edit client" : "Add client", [
+        field("company", "Shop / company", c.company || "", "text", null, true, true),
+        field("name", "Buyer", c.name || "", "text", null, false, true),
+        field("email", "Email", c.email || "", "email", null, false, true),
+        field("city", "City", c.city || ""),
+        field("client_type", "Type", c.client_type || "toy_shop", null, [["online","Online"],["boutique","Boutique"],["toy_shop","Toy shop"],["daycare","Daycare"],["department_store","Department store"],["distributor","Distributor"]]),
+        field("heat", "Heat", c.heat || "warm", null, [["hot","Hot"],["warm","Warm"],["cold","Cold"]]),
+        field("phone", "Phone", c.phone || ""),
+        field("notes", "Notes", c.notes || "", "text", null, true)
+      ], payload => api(client ? `/clients/${client.id}` : "/clients", {
+        method: client ? "PATCH" : "POST", body: JSON.stringify(payload)
+      }));
+    }
+    async function dealForm(deal = null) {
+      const clients = state.clients || await api("/clients");
+      const d = deal || {};
+      openForm(deal ? "Edit deal" : "Open a deal", [
+        field("name", "Deal name", d.name || "", "text", null, true, true),
+        field("client_id", "Shop", d.client_id || clients[0]?.id || "", null, clients.map(c => [c.id, c.company])),
+        field("product_category", "Toy category", d.product_category || "mixed toys", "text", null, false, true),
+        field("value", "Quote value ($)", d.value ?? 0, "number", null, false, true),
+        field("stage", "Stage", d.stage || "lead", null, stages),
+        field("lead_temperature", "Lead heat", d.lead_temperature || "warm", null, [["hot","Hot"],["warm","Warm"],["cold","Cold"]]),
+        field("expected_close_date", "Expected close", d.expected_close_date || "", "date"),
+        field("notes", "Notes", d.notes || "", "text", null, true)
+      ], payload => api(deal ? `/deals/${deal.id}` : "/deals", {
+        method: deal ? "PATCH" : "POST", body: JSON.stringify(payload)
+      }));
+    }
+    async function saleForm() {
+      const [clients, products] = await Promise.all([api("/clients"), api("/products")]);
+      openForm("Book an order", [
+        field("client_id", "Shop", clients[0]?.id || "", null, clients.map(c => [c.id, c.company]), true),
+        field("product", "Toy / order contents", products[0]?.name || "", "text", null, true, true),
+        field("quantity", "Units", 1, "number", null, false, true),
+        field("amount", "Order total ($)", products[0]?.price || 0, "number", null, false, true),
+        field("sold_on", "Order date", new Date().toISOString().slice(0, 10), "date"),
+        field("order_status", "Status", "pending", null, [["pending","Pending"],["packed","Packed"],["shipped","Shipped"],["delivered","Delivered"],["cancelled","Cancelled"]], true)
+      ], payload => api("/sales", { method: "POST", body: JSON.stringify(payload) }));
+    }
+    async function productForm(product = null) {
+      const p = product || {};
+      openForm(product ? "Edit toy" : "Add a toy", [
+        field("sku", "SKU", p.sku || "", "text", null, false, true),
+        field("name", "Toy name", p.name || "", "text", null, true, true),
+        field("category", "Category", p.category || "wooden", "text", null, false, true),
+        field("age_range", "Age range", p.age_range || "3-5", "text", null, false, true),
+        field("price", "Wholesale price ($)", p.price ?? 0, "number", null, false, true),
+        field("stock", "Stock on hand", p.stock ?? 0, "number", null, false, true),
+        field("description", "Description", p.description || "", "text", null, true)
+      ], payload => api(product ? `/products/${product.id}` : "/products", {
+        method: product ? "PATCH" : "POST", body: JSON.stringify(payload)
+      }));
+    }
+    async function loadRecord(kind, id) { return api(`/${kind}/${id}`); }
+    async function confirmDelete(kind, id) {
+      if (!confirm("Remove this record from the book?")) return;
+      try { await api(`/${kind}/${id}`, { method: "DELETE" }); toast("Record removed."); await render(); }
+      catch (error) { toast(error.message, true); }
+    }
+
+    document.addEventListener("click", async event => {
+      const viewButton = event.target.closest("[data-view]");
+      if (viewButton) { state.view = viewButton.dataset.view; state.search = ""; state.heat = "all"; await render(); return; }
+      const heatButton = event.target.closest("[data-heat]");
+      if (heatButton) { state.heat = heatButton.dataset.heat; await render(); return; }
+      const actionButton = event.target.closest("[data-action]");
+      if (!actionButton) return;
+      const { action, id } = actionButton.dataset;
+      try {
+        if (action === "refresh") await render();
+        if (action === "new-client") await clientForm();
+        if (action === "new-deal") { state.clients = await api("/clients"); await dealForm(); }
+        if (action === "new-sale") await saleForm();
+        if (action === "new-product") await productForm();
+        if (action === "edit-client") await clientForm(await loadRecord("clients", id));
+        if (action === "edit-deal") { state.clients = await api("/clients"); await dealForm(await loadRecord("deals", id)); }
+        if (action === "edit-product") await productForm(await loadRecord("products", id));
+        if (action === "delete-client") await confirmDelete("clients", id);
+        if (action === "delete-deal") await confirmDelete("deals", id);
+        if (action === "delete-sale") await confirmDelete("sales", id);
+        if (action === "advance-deal" || action === "lose-deal") {
+          const stage = action === "lose-deal" ? "lost" : actionButton.dataset.stage;
+          await api(`/deals/${id}`, { method: "PATCH", body: JSON.stringify({ stage }) });
+          toast("Deal moved on.");
+          await render();
+        }
+      } catch (error) { toast(error.message, true); }
+    });
+    document.addEventListener("change", async event => {
+      const control = event.target.closest("[data-action]");
+      if (!control) return;
+      try {
+        if (control.dataset.action === "heat-deal") {
+          await api(`/deals/${control.dataset.id}`, { method: "PATCH", body: JSON.stringify({ lead_temperature: control.value }) });
+          toast("Lead heat updated.");
+        }
+        if (control.dataset.action === "order-status") {
+          await api(`/sales/${control.dataset.id}`, { method: "PATCH", body: JSON.stringify({ order_status: control.value }) });
+          control.className = `heat-select status-tag ${control.value}`;
+          toast("Order status updated.");
+        }
+      } catch (error) { toast(error.message, true); await render(); }
+    });
+    document.querySelector(".modal-close").addEventListener("click", () => modal.close());
+    document.querySelector("[data-modal-cancel]").addEventListener("click", () => modal.close());
+    render();
+  </script>
+</body>
+</html>

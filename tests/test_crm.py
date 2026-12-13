@@ -28,19 +28,70 @@ class ToyCrmApiTests(unittest.TestCase):
         with sqlite3.connect(DATABASE_PATH) as connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.executescript(
-                "DROP TABLE IF EXISTS sales; DROP TABLE IF EXISTS deals; DROP TABLE IF EXISTS clients;"
+                "DROP TABLE IF EXISTS sales; DROP TABLE IF EXISTS deals; "
+                "DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS clients;"
             )
         initialize_database()
 
     def test_seeded_data_and_pipeline_filters(self):
         clients = self.client.get("/clients")
         self.assertEqual(clients.status_code, 200)
-        self.assertEqual(len(clients.json()), 3)
+        self.assertEqual(len(clients.json()), 9)
 
         hot_deals = self.client.get("/deals", params={"lead_temperature": "hot"})
         self.assertEqual(hot_deals.status_code, 200)
-        self.assertEqual(hot_deals.json()[0]["name"], "Woodland Wonders restock")
-        self.assertEqual(self.client.get("/pipeline").json()["open_deal_count"], 3)
+        self.assertEqual(len(hot_deals.json()), 5)
+        self.assertEqual(self.client.get("/pipeline").json()["open_deal_count"], 9)
+
+    def test_screenshot_api_routes_and_catalog(self):
+        page = self.client.get("/")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Morning book", page.text)
+        self.assertEqual(len(self.client.get("/api/products").json()), 10)
+        hot_pipeline = self.client.get("/api/pipeline", params={"temperature": "hot"}).json()
+        self.assertEqual(len(hot_pipeline["deals"]), 4)
+        dashboard = self.client.get("/api/dashboard").json()
+        self.assertEqual(dashboard["pipeline_value"], 52800)
+        self.assertEqual(dashboard["sales_revenue"], 4836)
+
+    def test_client_and_product_patch_routes(self):
+        client = self.client.post(
+            "/api/clients",
+            json={
+                "name": "Morgan Lee",
+                "email": "morgan@toycorner.example",
+                "company": "Toy Corner",
+                "city": "Austin",
+                "heat": "cold",
+            },
+        )
+        self.assertEqual(client.status_code, 201)
+        client_id = client.json()["id"]
+        patched_client = self.client.patch(
+            f"/api/clients/{client_id}",
+            json={"heat": "hot", "city": "Dallas"},
+        )
+        self.assertEqual(patched_client.status_code, 200)
+        self.assertEqual(patched_client.json()["heat"], "hot")
+        self.assertEqual(patched_client.json()["city"], "Dallas")
+
+        product = self.client.post(
+            "/api/products",
+            json={
+                "sku": "TEST-TOY",
+                "name": "Test Toy",
+                "category": "games",
+                "age_range": "6-8",
+                "price": 12,
+                "stock": 5,
+            },
+        )
+        self.assertEqual(product.status_code, 201)
+        patched_product = self.client.patch(
+            f"/api/products/{product.json()['id']}",
+            json={"stock": 3},
+        )
+        self.assertEqual(patched_product.json()["stock"], 3)
 
     def test_create_client_deal_and_sale(self):
         client = self.client.post(
@@ -74,7 +125,13 @@ class ToyCrmApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(sale.status_code, 201)
-        self.assertEqual(self.client.get("/dashboard").json()["sales_revenue"], 485)
+        updated = self.client.patch(
+            f"/api/sales/{sale.json()['id']}",
+            json={"order_status": "packed"},
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated.json()["order_status"], "packed")
+        self.assertEqual(self.client.get("/dashboard").json()["sales_revenue"], 4961)
 
     def test_rejects_invalid_lead_and_missing_client(self):
         response = self.client.post(
