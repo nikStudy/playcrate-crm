@@ -12,7 +12,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the CRM, or [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for interactive API documentation. The app creates `toy_crm.db` and loads sample shops, toys, deals, and orders when starting with an empty database. Set `TOY_CRM_DATABASE` to use a different SQLite file.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the CRM, or [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for interactive API documentation. The app creates a SQLite database in the operating system's temporary directory and loads sample shops, toys, deals, and orders when starting with an empty database. Set `TOY_CRM_DATABASE` to use a different SQLite file.
 
 ## Use the CRM through MCP
 
@@ -29,7 +29,7 @@ The MCP tools include `list_clients`/`get_client`/`create_client`/`update_client
 
 The root `fastmcp.json` declares the Horizon entrypoint (`app/mcp_server.py:mcp`), Python version, and dependency file. Push the repository to GitHub, connect it from [Prefect Horizon](https://horizon.prefect.io), select this repository, and use `app/mcp_server.py:mcp` as the server entrypoint. Horizon will build and host the server at its remote MCP URL.
 
-The CRM currently stores records in `toy_crm.db`. Horizon deployments may use an ephemeral filesystem, so this SQLite database is suitable for a demo but should not be treated as durable cloud storage. Before relying on cloud edits, configure a persistent database or storage volume and point `TOY_CRM_DATABASE` at its mounted database file.
+The CRM defaults to a SQLite database in the operating system's temporary directory so it can write in deployments where the application directory is read-only. Temporary storage is not durable; before relying on cloud edits, configure a persistent writable database or storage volume and set `TOY_CRM_DATABASE` to its mounted database file.
 
 ## API
 
