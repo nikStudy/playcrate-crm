@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import tempfile
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -12,7 +13,10 @@ from pydantic import BaseModel, Field
 
 
 DATABASE_PATH = Path(
-    os.environ.get("TOY_CRM_DATABASE", Path(__file__).resolve().parent.parent / "toy_crm.db")
+    os.environ.get(
+        "TOY_CRM_DATABASE",
+        Path(tempfile.gettempdir()) / "playcrate-crm" / "toy_crm.db",
+    )
 )
 STATIC_PATH = Path(__file__).resolve().parent / "static"
 
